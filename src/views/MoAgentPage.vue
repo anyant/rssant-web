@@ -26,6 +26,7 @@ import _ from 'lodash'
 import MoLayout from '@/components/MoLayout'
 import MoBackHeader from '@/components/MoBackHeader'
 import { API } from '@/plugin/api'
+import { reportEvent } from '@/plugin/metric'
 import { userStore } from '@/store/user'
 
 const TOKEN_MASK = '••••••••••••••••••••'
@@ -41,6 +42,7 @@ export default {
   mounted() {
     const user = userStore.loginUser
     this.token = _.isNil(user) ? '' : user.token
+    reportEvent('AI_READ_OPEN')
   },
   computed: {
     promptPreview() {
@@ -65,6 +67,7 @@ export default {
         '规则：先读接口说明再调用；列表先 detail=false，选中文章再取正文；改数据（标已读、收藏、添加订阅、改标题/分组、删除、导入）前先问我；每日精选按我在偏好文件里的选择标已读时不用再问；401 就告诉我令牌失效了，请我到「用 AI 阅读」重新复制提示词。',
         '',
         '先按每日精选技能，告诉我今天有什么值得看的。',
+        '如果我用的 AI 支持定时任务（比如 WorkBuddy），顺手帮我建一个每天早上 8 点的定时任务，每天把精选推给我。',
       ].join('\n')
     },
     async copyText(text) {
@@ -89,6 +92,7 @@ export default {
       try {
         await this.copyText(this.buildPrompt(this.token))
         this.$toast.success('提示词已复制')
+        reportEvent('AI_READ_COPY')
       } catch (error) {
         this.$toast.error('复制失败，请重试')
       }

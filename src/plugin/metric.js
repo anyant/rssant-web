@@ -7,6 +7,9 @@ function _sendEvent(name) {
   } else if (!_.isNil(window._paq)) {
     // https://matomo.org/docs/event-tracking/
     window._paq.push(['trackEvent', 'metric', name, 1])
+  } else if (!_.isNil(window._hmt)) {
+    // https://tongji.baidu.com/ 事件分析
+    window._hmt.push(['_trackEvent', 'metric', name])
   } else if (!_.isNil(window.ga)) {
     // https://developers.google.com/analytics/devguides/collection/analyticsjs/events
     window.ga('send', 'event', {
