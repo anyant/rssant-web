@@ -15,12 +15,13 @@
         <MoHeaderTip :open.sync="openWizard" :trigger="wizardTrigger" content="点这里添加订阅" />
         <mu-button ref="actionMenuRef" icon class="action-menu" @click="toggleMenu">
           <fa-icon class="action-icon" icon="bars" />
-          <span v-if="showMenuAccountDot || showMenuHelpDot" class="action-menu-dot"></span>
+          <span v-if="showMenuAccountDot || showMenuHelpDot || showMenuAgentDot" class="action-menu-dot"></span>
         </mu-button>
         <transition name="mu-fade-transition">
           <mu-list ref="actionMenuListRef" class="action-menu-list" v-show="isMenuOpen">
             <mu-list-item button @click="goAgent">
               <mu-list-item-title>用 AI 阅读</mu-list-item-title>
+              <span v-if="showMenuAgentDot" class="action-menu-agent-dot"></span>
             </mu-list-item>
             <mu-list-item button @click="goDiscover">
               <mu-list-item-title>发现订阅源</mu-list-item-title>
@@ -181,6 +182,7 @@ export default {
       virtualLowerHeight: 0,
       virtualLowerList: [],
       isHelpReaded: localConfig.HELP_READED.get(),
+      isAgentReaded: localConfig.AGENT_READED.get(),
     }
   },
   computed: {
@@ -273,6 +275,9 @@ export default {
     showMenuHelpDot() {
       return this.isReady && !this.isEmpty && !this.isHelpReaded
     },
+    showMenuAgentDot() {
+      return this.isReady && !this.isEmpty && !this.isAgentReaded
+    },
     replaceRouter() {
       return this.$LAYOUT.hasBoard && this.$route.path !== '/'
     },
@@ -349,6 +354,10 @@ export default {
     goAgent() {
       this.routeTo('/agent')
       this.isMenuOpen = false
+      if (!this.isAgentReaded) {
+        localConfig.AGENT_READED.set(true)
+        this.isAgentReaded = true
+      }
     },
     goDiscover() {
       this.$router.push('/discover')
@@ -583,7 +592,8 @@ export default {
 
 .action-menu-dot,
 .action-menu-account-dot,
-.action-menu-help-dot {
+.action-menu-help-dot,
+.action-menu-agent-dot {
   position: absolute;
   display: inline-block;
   width: 8 * @pr;
@@ -599,7 +609,8 @@ export default {
 }
 
 .action-menu-account-dot,
-.action-menu-help-dot {
+.action-menu-help-dot,
+.action-menu-agent-dot {
   right: 5 * @pr;
   top: 20 * @pr;
 }
