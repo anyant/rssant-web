@@ -1,7 +1,26 @@
 <template>
   <div>
     <MoHeader border board v-show="showHeader">
-      <MoDebugTool class="title">蚁阅</MoDebugTool>
+      <div class="left">
+        <MoDebugTool class="title">蚁阅</MoDebugTool>
+        <button
+          type="button"
+          class="action-ai"
+          aria-label="用 AI 阅读"
+          title="用 AI 阅读"
+          @click="goAgent"
+        >
+          <svg class="ai-entry-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <g transform="translate(0, -1.1)">
+              <path d="M3 6.2C3 5.4 3.7 4.7 4.5 4.7H9.2C10.5 4.7 11.5 5.3 12 6.3C12.5 5.3 13.5 4.7 14.8 4.7H19.5C20.3 4.7 21 5.4 21 6.2V17.4C21 18.2 20.3 18.9 19.5 18.9H14.5C13.3 18.9 12.4 19.4 12 20C11.6 19.4 10.7 18.9 9.5 18.9H4.5C3.7 18.9 3 18.2 3 17.4V6.2Z" fill="#EDF5FB" stroke="#4D7E9E" stroke-width="1.6" stroke-linejoin="round" />
+              <line x1="12" y1="6.5" x2="12" y2="19.1" stroke="#4D7E9E" stroke-width="1.4" />
+              <rect x="11.5" y="1.8" width="11.5" height="9.2" rx="4.5" fill="#52B858" stroke="#FFFFFF" stroke-width="1.2" />
+              <path d="M14.1 8.5L15.4 4.3H16.4L17.7 8.5H16.7L16.45 7.55H15.3L15.05 8.5H14.1ZM15.5 6.7H16.25L15.9 5.4L15.5 6.7Z" fill="#FFFFFF" />
+              <rect x="18.5" y="4.3" width="1.05" height="4.2" rx="0.3" fill="#FFFFFF" />
+            </g>
+          </svg>
+        </button>
+      </div>
       <div class="right">
         <MoReadedButton @click="setAllReaded" class="action-readed"></MoReadedButton>
         <mu-button
@@ -352,7 +371,7 @@ export default {
       window.removeEventListener('click', this.handleClickOutsideMenu)
     },
     goAgent() {
-      this.routeTo('/agent')
+      this.$router.push('/agent')
       this.isMenuOpen = false
       if (!this.isAgentReaded) {
         localConfig.AGENT_READED.set(true)
@@ -561,11 +580,51 @@ export default {
   background: #eef4f8;
 }
 
+.left {
+  display: flex;
+  align-items: center;
+}
+
 .title {
   color: @antTextBlack;
   font-weight: bold;
   font-size: 16 * @pr;
+  line-height: 22 * @pr;
   cursor: default;
+}
+
+.action-ai {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44 * @pr;
+  height: 44 * @pr;
+  margin-left: 0;
+  padding: 0;
+  border: none;
+  border-radius: 22 * @pr;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+
+  &:hover {
+    background: fade(@antTextSemi, 8%);
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  &:focus-visible {
+    outline: 2px solid @antBlue;
+    outline-offset: -2px;
+  }
+}
+
+.ai-entry-icon {
+  display: block;
+  width: 22 * @pr;
+  height: 22 * @pr;
 }
 
 .right {

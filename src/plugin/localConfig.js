@@ -6,6 +6,7 @@ const CONFIGS = {
   PWA_ENABLE: { defaultValue: false },
   HELP_READED: { defaultValue: false },
   AGENT_READED: { defaultValue: false },
+  AI_READING_SKIPPED: { defaultValue: false },
   READING_FONT_SIZE: { defaultValue: 15 },
   HAS_LOGIN_HISTORY: { defaultValue: false },
   VIP_NOTICED_TIMESTAMP: { defaultValue: 0 },

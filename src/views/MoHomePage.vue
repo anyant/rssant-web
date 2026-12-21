@@ -37,6 +37,7 @@ import { keepAlivePages } from '@/router'
 import { rootStore } from '@/store/root'
 import { feedStore } from '@/store/feed'
 import { shouldAutoEnterDiscover, markDiscoverAutoEntered } from '@/plugin/discover'
+import localConfig from '@/plugin/localConfig'
 
 // 三栏阅读覆盖的列表页；其他页面仍用原来的两栏
 const READER_ROUTES = ['StoryList', 'Mushroom', 'FeedGroup', 'Favorited']
@@ -53,10 +54,7 @@ export default {
   mounted() {
     rootStore.syncFeedLoadMushrooms().then(() => {
       this.isReady = true
-      if (feedStore.numFeeds <= 0 && shouldAutoEnterDiscover()) {
-        markDiscoverAutoEntered()
-        this.$router.push({ path: '/discover', query: { mode: 'guide' } })
-      }
+      this.checkAutoEntry()
     })
     // 宽屏直接打开阅读页时，进入三栏
     if (this.$LAYOUT.isReader && this.$route.name === 'Story' && this.$route.query.feed) {
@@ -65,6 +63,23 @@ export default {
         query: { id: this.$route.query.feed, offset: this.$route.query.offset },
       })
     }
+  },
+  activated() {
+    if (this.isReady) {
+      this.checkAutoEntry()
+    }
+  },
+  methods: {
+    checkAutoEntry() {
+      if (feedStore.numFeeds <= 0 && !localConfig.AI_READING_SKIPPED.get()) {
+        this.$router.replace({ path: '/agent', query: { welcome: '1' } })
+        return
+      }
+      if (feedStore.numFeeds <= 0 && shouldAutoEnterDiscover()) {
+        markDiscoverAutoEntered()
+        this.$router.push({ path: '/discover', query: { mode: 'guide' } })
+      }
+    },
   },
   computed: {
     hasBoard() {

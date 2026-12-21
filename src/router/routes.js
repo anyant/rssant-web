@@ -36,12 +36,6 @@ const boardRoutes = [
     meta: { loginRequired: true },
   },
   {
-    path: 'agent',
-    name: 'Agent',
-    component: MoAgentPage,
-    meta: { loginRequired: true },
-  },
-  {
     path: 'help',
     name: 'Help',
     component: MoHelpPage,
@@ -164,6 +158,12 @@ const routes = [
     path: '/discover',
     name: 'Discover',
     component: MoDiscoverPage,
+    meta: { loginRequired: true },
+  },
+  {
+    path: '/agent',
+    name: 'Agent',
+    component: MoAgentPage,
     meta: { loginRequired: true },
   },
   {
