@@ -432,7 +432,7 @@ export default {
     }
   },
   mounted() {
-    reportEvent('AI_READ_OPEN')
+    reportEvent('AI_READ_OPEN', this.isWelcome ? 'welcome' : 'entry')
   },
   beforeDestroy() {
     if (this.copyTimer) {
