@@ -35,6 +35,9 @@ export function createRouter() {
   })
   enableSafeBack(router)
   router.beforeEach((to, from, next) => {
+    if (to.matched.some(record => record.meta.skipLogin)) {
+      return next()
+    }
     const loginRequired = to.matched.some(record => record.meta.loginRequired)
     const goLogin = error => {
       let response = error.response

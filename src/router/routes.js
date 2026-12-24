@@ -16,6 +16,7 @@ import MoFeedDetailPage from '@/views/MoFeedDetailPage'
 import MoAccountConfirmEmailPage from '@/views/MoAccountConfirmEmailPage'
 import MoResetPasswordPage from '@/views/MoResetPasswordPage'
 import MoResetPasswordConfirmPage from '@/views/MoResetPasswordConfirmPage'
+import MoDeleteAccountPage from '@/views/MoDeleteAccountPage'
 import MoAccountPage from '@/views/MoAccountPage'
 import MoAgentPage from '@/views/MoAgentPage'
 import MoPublishConfigPage from '@/views/MoPublishConfigPage'
@@ -190,6 +191,12 @@ const routes = [
     path: '/reset-password/:uid',
     name: 'ResetPasswordConfirm',
     component: MoResetPasswordConfirmPage,
+  },
+  {
+    path: '/delete-account',
+    name: 'DeleteAccount',
+    component: MoDeleteAccountPage,
+    meta: { skipLogin: true },
   },
 ]
 if (!hasBoard) {

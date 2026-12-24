@@ -81,6 +81,10 @@
           <span class="action-label">投诉与举报</span>
           <fa-icon class="action-icon" icon="chevron-right" />
         </div>
+        <div class="action-row" @click="goDeleteAccount">
+          <span class="action-label">注销账号</span>
+          <fa-icon class="action-icon" icon="chevron-right" />
+        </div>
       </div>
       <div class="divider"></div>
       <div class="action-group">
@@ -128,7 +132,7 @@ import _ from 'lodash'
 import MoLayout from '@/components/MoLayout'
 import MoBackHeader from '@/components/MoBackHeader'
 import MoDarkModeDialog from '@/components/MoDarkModeDialog'
-import { antGold, antRed, antGreen } from '@/plugin/common'
+import { antGold } from '@/plugin/common'
 import DarkMode from '@/plugin/darkmode'
 import localConfig from '@/plugin/localConfig'
 import { userStore } from '@/store/user'
@@ -143,8 +147,6 @@ export default {
   data() {
     return {
       antGold,
-      antRed,
-      antGreen,
       isDarkModeDialogOpen: false,
       darkModeValue: DarkMode.get(),
       isStoryOrderDialogOpen: false,
@@ -278,6 +280,9 @@ export default {
     },
     goComplaint() {
       this.$router.push('/complaint')
+    },
+    goDeleteAccount() {
+      this.$router.push('/delete-account')
     },
     goChangelog() {
       window.open('/changelog', '_blank')
