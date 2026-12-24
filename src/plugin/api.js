@@ -220,6 +220,19 @@ const API = {
     resetToken() {
       return client.post('/user/reset_token/')
     },
+    getDeleteAccountInfo() {
+      return client.get('/user/delete/info/')
+    },
+    requestDeleteCode() {
+      return client.post('/user/delete/code/')
+    },
+    startGithubDeleteVerify() {
+      return client.post('/user/delete/github/start/')
+    },
+    confirmDeleteAccount({ code } = {}) {
+      const body = code ? { code } : {}
+      return client.post('/user/delete/confirm/', body)
+    },
     logout() {
       return client.post(`/auth/logout/`)
     },

@@ -45,6 +45,17 @@ export const userStore = hamiVuex.store({
       })
     }
   },
+  CLEAR_LOGIN() {
+    localConfig.LOGIN_TOKEN.set(null)
+    localFeeds.clear()
+    resetDiscoverAutoEntry()
+    this.$patch({
+      loginUser: null,
+      loginToken: null,
+      loginDate: null,
+      vipCustomer: null,
+    })
+  },
   SET_VIP_CUSTOMER(customer) {
     this.$patch({ vipCustomer: customer })
   },
@@ -189,6 +200,21 @@ export const userStore = hamiVuex.store({
   },
   async confirmResetPassword({ token, uid, new_password }) {
     await API.user.confirmResetPassword({ token, uid, new_password })
+  },
+  async getDeleteAccountInfo() {
+    return await API.user.getDeleteAccountInfo()
+  },
+  async requestDeleteCode() {
+    return await API.user.requestDeleteCode()
+  },
+  async startGithubDeleteVerify() {
+    return await API.user.startGithubDeleteVerify()
+  },
+  async confirmDeleteAccount(params = {}) {
+    return await API.user.confirmDeleteAccount(params)
+  },
+  clearLocalLogin() {
+    this.CLEAR_LOGIN()
   },
   async logout() {
     resetDiscoverAutoEntry()
