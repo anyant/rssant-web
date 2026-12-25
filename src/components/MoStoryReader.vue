@@ -430,7 +430,12 @@ export default {
   background: lighten(@antGold, 48%);
   box-shadow: none;
 
-  &:hover { background: darken(@antGold, 6%); }
+  &:hover,
+  &:focus-visible,
+  &:active {
+    color: darken(@antGold, 22%) !important;
+    background: lighten(@antGold, 43%);
+  }
 }
 
 .panel-state-text {
