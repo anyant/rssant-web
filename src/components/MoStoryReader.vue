@@ -35,8 +35,9 @@
         </div>
         <div v-else-if="isLoading" class="panel-state">加载中…</div>
         <div v-else-if="isError" class="panel-state">
-          <div class="panel-state-text">这篇文章没有加载出来</div>
-          <mu-button class="panel-retry" small @click="loadFeedAndStory">重试</mu-button>
+          <div class="panel-state-text">{{ vipExpired ? 'VIP 已到期，充值后可阅读这篇文章' : '这篇文章没有加载出来' }}</div>
+          <mu-button v-if="vipExpired" class="panel-retry" small @click="goVip">充值</mu-button>
+          <mu-button v-else class="panel-retry" small @click="loadFeedAndStory">重试</mu-button>
         </div>
         <MoStoryContent
           v-else
@@ -74,6 +75,7 @@ import MoStoryContent from '@/components/MoStoryContent.vue'
 import { storyStore, isNewFirst } from '@/store/story'
 import { rootStore } from '@/store/root'
 import { feedStore } from '@/store/feed'
+import { userStore } from '@/store/user'
 
 export default {
   name: 'MoStoryReader',
@@ -99,6 +101,7 @@ export default {
       isFontDialogOpen: false,
       isLoading: false,
       isError: false,
+      vipExpired: false,
     }
   },
   computed: {
@@ -239,11 +242,13 @@ export default {
         await storyStore.load({ feedId, offset, setReaded, detail: true })
       }
     },
+    goVip() { return userStore.openVipHomeLink() },
     async loadFeedAndStory() {
       if (_.isNil(this.feedId)) {
         return
       }
       this.isError = false
+      this.vipExpired = false
       if (this.isEmpty) {
         // 三栏右栏未选文章时只加载订阅信息
         try {
@@ -276,6 +281,7 @@ export default {
           }
         }
       } catch (err) {
+        this.vipExpired = err && err.response && err.response.status === 402 && err.response.data && err.response.data.code === 'vip_expired'
         this.isError = true
       }
       this.isLoading = false
