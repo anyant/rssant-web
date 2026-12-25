@@ -31,7 +31,7 @@
 
     <div v-if="vipExpired" class="panel-state vip-expired">
       <div class="vip-expired-title">VIP 已到期，充值后可阅读这篇文章</div>
-      <button class="vip-expired-link" type="button" @click="goVip">去充值</button>
+      <mu-button class="vip-expired-recharge" small @click="goVip">去充值</mu-button>
     </div>
     <div v-else-if="panel" class="panel-scroll" ref="scrollRef">
       <div class="panel-column">
@@ -424,17 +424,12 @@ export default {
   font-size: 15 * @pr;
 }
 
-.vip-expired-link {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: @antBlue;
-  font: inherit;
-  font-size: 14 * @pr;
-  cursor: pointer;
+.vip-expired-recharge {
+  min-width: 88px;
+  color: #fff;
+  background: @antGold;
 
-  &:hover { text-decoration: underline; }
-  &:focus-visible { outline: 2px solid @antBlue; outline-offset: 2px; }
+  &:hover { background: darken(@antGold, 6%); }
 }
 
 .panel-state-text {
