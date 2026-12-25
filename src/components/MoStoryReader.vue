@@ -4,6 +4,7 @@
     <MoBackHeader v-if="!panel" border>
       <template v-slot:title>{{ headerTitle }}</template>
       <MoReadingActions
+        v-if="!vipExpired"
         ref="readingActions"
         :is-favorited="isFavorited"
         :is-fetch-loading="isFetchLoading"
@@ -16,6 +17,7 @@
       <div class="panel-header-inner">
         <div class="panel-title">{{ headerTitle }}</div>
         <MoReadingActions
+          v-if="!vipExpired"
           ref="readingActions"
           :is-favorited="isFavorited"
           :is-fetch-loading="isFetchLoading"
@@ -27,7 +29,11 @@
     </MoHeader>
     <MoReadingFontDialog :open.sync="isFontDialogOpen" />
 
-    <div v-if="panel" class="panel-scroll" ref="scrollRef">
+    <div v-if="vipExpired" class="panel-state vip-expired">
+      <div class="vip-expired-title">VIP 已到期，充值后可阅读这篇文章</div>
+      <mu-button class="vip-expired-recharge" small @click="goVip">去充值</mu-button>
+    </div>
+    <div v-else-if="panel" class="panel-scroll" ref="scrollRef">
       <div class="panel-column">
         <div v-if="isEmpty" class="panel-empty">
           <div class="panel-empty-meta">{{ unreadText }}<span v-if="latestText"> · {{ latestText }}</span></div>
@@ -74,6 +80,7 @@ import MoStoryContent from '@/components/MoStoryContent.vue'
 import { storyStore, isNewFirst } from '@/store/story'
 import { rootStore } from '@/store/root'
 import { feedStore } from '@/store/feed'
+import { userStore } from '@/store/user'
 
 export default {
   name: 'MoStoryReader',
@@ -99,6 +106,7 @@ export default {
       isFontDialogOpen: false,
       isLoading: false,
       isError: false,
+      vipExpired: false,
     }
   },
   computed: {
@@ -239,11 +247,15 @@ export default {
         await storyStore.load({ feedId, offset, setReaded, detail: true })
       }
     },
+    goVip() {
+      return userStore.openVipHomeLink()
+    },
     async loadFeedAndStory() {
       if (_.isNil(this.feedId)) {
         return
       }
       this.isError = false
+      this.vipExpired = false
       if (this.isEmpty) {
         // 三栏右栏未选文章时只加载订阅信息
         try {
@@ -264,8 +276,7 @@ export default {
           offset: this.offset,
           setReaded: !this.isReaded,
         })
-        await feedLoaded
-        await storyLoaded
+        await Promise.all([feedLoaded, storyLoaded])
         // 当 story 已加载但仍未读时，loadStory 不会更新已读状态，需要单独更新
         if (!_.isNil(this.feed) && !_.isNil(this.story) && !this.isReaded) {
           if (isNewFirst()) {
@@ -276,6 +287,7 @@ export default {
           }
         }
       } catch (err) {
+        this.vipExpired = _.get(err, 'response.data.code') === 'vip_expired'
         this.isError = true
       }
       this.isLoading = false
@@ -290,6 +302,11 @@ export default {
         return
       }
       try {
+        if (this.nextStoryInfo.story) {
+          const next = this.nextStoryInfo.story
+          await this.loadStory({ story: next, feedId: next.feed.id, offset: next.offset })
+          return
+        }
         let nextOffset = isNewFirst() ? this.offset - 1 : this.offset + 1
         let hasNext = nextOffset >= 0 && nextOffset < this.feed.total_storys
         if (!hasNext) {
@@ -391,6 +408,34 @@ export default {
   padding-top: 24 * @pr;
   color: @antTextGrey;
   font-size: 15 * @pr;
+}
+
+.vip-expired {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 48px 16px 0;
+  text-align: center;
+}
+
+.vip-expired-title {
+  color: @antTextGrey;
+  font-size: 15 * @pr;
+}
+
+.vip-expired-recharge {
+  min-width: 88px;
+  color: @antGold !important;
+  background: lighten(@antGold, 48%);
+  box-shadow: none;
+
+  &:hover,
+  &:focus-visible,
+  &:active {
+    color: darken(@antGold, 22%) !important;
+    background: lighten(@antGold, 43%);
+  }
 }
 
 .panel-state-text {

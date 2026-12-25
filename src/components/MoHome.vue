@@ -31,7 +31,7 @@
         >
           <fa-icon class="action-icon" icon="plus" />
         </mu-button>
-        <MoHeaderTip :open.sync="openWizard" :trigger="wizardTrigger" content="点这里添加订阅" />
+        <MoHeaderTip v-if="!showExpired" :open.sync="openWizard" :trigger="wizardTrigger" content="点这里添加订阅" />
         <mu-button ref="actionMenuRef" icon class="action-menu" @click="toggleMenu">
           <fa-icon class="action-icon" icon="bars" />
           <span v-if="showMenuAccountDot || showMenuHelpDot || showMenuAgentDot" class="action-menu-dot"></span>
@@ -67,6 +67,13 @@
       </div>
     </MoHeader>
     <div class="main" ref="mainRef">
+      <button v-if="showExpired" type="button" class="vip-expired-banner" @click="goVip">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M2 6l5.5 4L12 3l4.5 7L22 6l-2.5 11h-15zM5 19h14v2H5z"/>
+        </svg>
+        <span>{{ expiryText }}</span>
+        <fa-icon icon="chevron-right" aria-hidden="true" />
+      </button>
       <div class="reader-feed-list" v-if="reader && isReady && !isEmpty">
         <template v-for="item in readerItems">
           <MoFeedGroupItem
@@ -205,6 +212,16 @@ export default {
     }
   },
   computed: {
+    showExpired() {
+      return this.$route.name === 'Home' && userStore.isBalanceUsable === false
+    },
+    expiryText() {
+      const balance = userStore.balance
+      if (balance.has_initial && balance.has_charged === false) {
+        return '试用已到期，开通会员后更新订阅内容'
+      }
+      return '会员已到期，续费后更新订阅内容'
+    },
     currentFeedId() {
       return this.$route.query.id || null
     },
@@ -329,6 +346,9 @@ export default {
     }
   },
   methods: {
+    goVip() {
+      return userStore.openVipHomeLink()
+    },
     isCurrentGroup(item) {
       if (item.link === '/mushroom') {
         return this.$route.name === 'Mushroom'
@@ -616,8 +636,8 @@ export default {
   }
 
   &:focus-visible {
-    outline: 2px solid @antBlue;
-    outline-offset: -2px;
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
   }
 }
 
@@ -790,5 +810,42 @@ export default {
 .list-enter,
 .list-leave-to {
   opacity: 0;
+}
+
+.vip-expired-banner {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: none;
+  background: lighten(@antGold, 47%);
+  color: darken(@antGold, 22%);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: left;
+
+  span {
+    flex: auto;
+  }
+
+  svg:first-child {
+    color: @antGold;
+  }
+
+  &:hover {
+    background: lighten(@antGold, 44%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
 }
 </style>
