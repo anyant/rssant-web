@@ -426,7 +426,7 @@ export default {
 
 .vip-expired-recharge {
   min-width: 88px;
-  color: #fff;
+  color: @antTextBlack;
   background: @antGold;
 
   &:hover { background: darken(@antGold, 6%); }
