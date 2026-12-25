@@ -4,6 +4,7 @@
     <MoBackHeader v-if="!panel" border>
       <template v-slot:title>{{ headerTitle }}</template>
       <MoReadingActions
+        v-if="!vipExpired"
         ref="readingActions"
         :is-favorited="isFavorited"
         :is-fetch-loading="isFetchLoading"
@@ -16,6 +17,7 @@
       <div class="panel-header-inner">
         <div class="panel-title">{{ headerTitle }}</div>
         <MoReadingActions
+          v-if="!vipExpired"
           ref="readingActions"
           :is-favorited="isFavorited"
           :is-fetch-loading="isFetchLoading"
@@ -27,7 +29,11 @@
     </MoHeader>
     <MoReadingFontDialog :open.sync="isFontDialogOpen" />
 
-    <div v-if="panel" class="panel-scroll" ref="scrollRef">
+    <div v-if="vipExpired" class="panel-state vip-expired">
+      <div class="panel-state-text">VIP 已到期，充值后可阅读这篇文章</div>
+      <mu-button class="panel-retry" small @click="goVip">充值</mu-button>
+    </div>
+    <div v-else-if="panel" class="panel-scroll" ref="scrollRef">
       <div class="panel-column">
         <div v-if="isEmpty" class="panel-empty">
           <div class="panel-empty-meta">{{ unreadText }}<span v-if="latestText"> · {{ latestText }}</span></div>
@@ -35,9 +41,8 @@
         </div>
         <div v-else-if="isLoading" class="panel-state">加载中…</div>
         <div v-else-if="isError" class="panel-state">
-          <div class="panel-state-text">{{ vipExpired ? 'VIP 已到期，充值后可阅读这篇文章' : '这篇文章没有加载出来' }}</div>
-          <mu-button v-if="vipExpired" class="panel-retry" small @click="goVip">充值</mu-button>
-          <mu-button v-else class="panel-retry" small @click="loadFeedAndStory">重试</mu-button>
+          <div class="panel-state-text">这篇文章没有加载出来</div>
+          <mu-button class="panel-retry" small @click="loadFeedAndStory">重试</mu-button>
         </div>
         <MoStoryContent
           v-else
@@ -242,7 +247,9 @@ export default {
         await storyStore.load({ feedId, offset, setReaded, detail: true })
       }
     },
-    goVip() { return userStore.openVipHomeLink() },
+    goVip() {
+      return userStore.openVipHomeLink()
+    },
     async loadFeedAndStory() {
       if (_.isNil(this.feedId)) {
         return
@@ -269,8 +276,7 @@ export default {
           offset: this.offset,
           setReaded: !this.isReaded,
         })
-        await feedLoaded
-        await storyLoaded
+        await Promise.all([feedLoaded, storyLoaded])
         // 当 story 已加载但仍未读时，loadStory 不会更新已读状态，需要单独更新
         if (!_.isNil(this.feed) && !_.isNil(this.story) && !this.isReaded) {
           if (isNewFirst()) {
@@ -281,7 +287,7 @@ export default {
           }
         }
       } catch (err) {
-        this.vipExpired = err && err.response && err.response.status === 402 && err.response.data && err.response.data.code === 'vip_expired'
+        this.vipExpired = _.get(err, 'response.data.code') === 'vip_expired'
         this.isError = true
       }
       this.isLoading = false
@@ -296,6 +302,11 @@ export default {
         return
       }
       try {
+        if (this.nextStoryInfo.story) {
+          const next = this.nextStoryInfo.story
+          await this.loadStory({ story: next, feedId: next.feed.id, offset: next.offset })
+          return
+        }
         let nextOffset = isNewFirst() ? this.offset - 1 : this.offset + 1
         let hasNext = nextOffset >= 0 && nextOffset < this.feed.total_storys
         if (!hasNext) {
@@ -397,6 +408,11 @@ export default {
   padding-top: 24 * @pr;
   color: @antTextGrey;
   font-size: 15 * @pr;
+}
+
+.vip-expired {
+  margin: 48px 16px 0;
+  text-align: center;
 }
 
 .panel-state-text {

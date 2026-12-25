@@ -98,18 +98,6 @@ export function addOrUpdateStory(feedStorys, story) {
   Vue.set(feedStorys, story.offset, updated)
 }
 
-function setFeedTotalStorysIfUpdated(feedId, storys) {
-  let maxOffset = -1
-  storys.forEach(story => {
-    if (story.offset > maxOffset) {
-      maxOffset = story.offset
-    }
-  })
-  if (maxOffset >= 0) {
-    feedStore.SET_TOTAL_STORYS_IF_UPDATED({ id: feedId, total: maxOffset + 1 })
-  }
-}
-
 function isReaded(story) {
   if (story.is_read) {
     return true
@@ -362,7 +350,11 @@ export const storyStore = hamiVuex.store({
     }
     this.ADD_OR_UPDATE(story)
     if (setReaded && !newFirst) {
-      feedStore.SET_STORY_OFFSET({ id: feedId, offset: offset + 1 })
+      if (this.get({ feedId, offset }).listOffset !== offset) {
+        await feedStore.load({ feedId })
+      } else {
+        feedStore.SET_STORY_OFFSET({ id: feedId, offset: offset + 1 })
+      }
     }
   },
   async loadList({ feedId, offset, detail, size, resetLoadedOffset, isInit }) {
@@ -377,10 +369,14 @@ export const storyStore = hamiVuex.store({
       this.RESET_LOADED_OFFSET(feedId)
     }
     let feedStorys = _.defaultTo(this.storys[feedId], {})
+    data.storys.forEach((story, index) => {
+      story.listOffset = data.offset + index
+    })
     let storys = detectDuplicatedStoryImages(data.storys, feedStorys)
     this.ADD_OR_UPDATE_LIST({ feedId, storys: storys })
     this.UPDATE_LOADED_OFFSET({ feedId, begin: offset, end: offset + size - 1 })
-    setFeedTotalStorysIfUpdated(feedId, storys)
+    // 过期期间文章 offset 仍用于原链接，不能由最大值推算可见篇数。
+    feedStore.SET_TOTAL_STORYS_IF_UPDATED({ id: feedId, total: data.total })
   },
   async loadMushrooms({ mushroomKeys, detail }) {
     await this.mushroomsLoading.begin(async () => {

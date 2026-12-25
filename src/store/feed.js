@@ -227,7 +227,8 @@ export const feedStore = hamiVuex.store({
         Vue.delete(state.feeds, feedId)
       })
       _.defaultTo(updatedFeeds, []).forEach(feed => {
-        updateStateFeed(state, feed)
+        // 全量记录可能已没有可见文章或增量同步时间，不能沿用缓存里的值。
+        updateStateFeed(state, { dt_updated: null, dt_latest_story_published: null, ...feed })
       })
       updateFeedList(state)
     })
@@ -492,8 +493,8 @@ export const feedStore = hamiVuex.store({
   },
   async setStoryOffset({ feedId, offset }) {
     if (this.get(feedId).story_offset !== offset) {
-      await API.feed.setStoryOffset({ id: feedId, offset })
-      this.SET_STORY_OFFSET({ id: feedId, offset })
+      const feed = await API.feed.setStoryOffset({ id: feedId, offset })
+      this.ADD_OR_UPDATE(feed)
     }
   },
   async setAllReaded({ feedIds }) {
