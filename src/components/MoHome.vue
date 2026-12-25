@@ -844,8 +844,8 @@ export default {
   }
 
   &:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: -3px;
+    outline: 2px solid @antBlue;
+    outline-offset: -2px;
   }
 }
 </style>

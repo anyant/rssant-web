@@ -30,8 +30,8 @@
     <MoReadingFontDialog :open.sync="isFontDialogOpen" />
 
     <div v-if="vipExpired" class="panel-state vip-expired">
-      <div class="panel-state-text">VIP 已到期，充值后可阅读这篇文章</div>
-      <mu-button class="panel-retry" small @click="goVip">充值</mu-button>
+      <div class="vip-expired-title">VIP 已到期，充值后可阅读这篇文章</div>
+      <button class="vip-expired-link" type="button" @click="goVip">去充值</button>
     </div>
     <div v-else-if="panel" class="panel-scroll" ref="scrollRef">
       <div class="panel-column">
@@ -411,8 +411,30 @@ export default {
 }
 
 .vip-expired {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
   margin: 48px 16px 0;
   text-align: center;
+}
+
+.vip-expired-title {
+  color: @antTextGrey;
+  font-size: 15 * @pr;
+}
+
+.vip-expired-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: @antBlue;
+  font: inherit;
+  font-size: 14 * @pr;
+  cursor: pointer;
+
+  &:hover { text-decoration: underline; }
+  &:focus-visible { outline: 2px solid @antBlue; outline-offset: 2px; }
 }
 
 .panel-state-text {
