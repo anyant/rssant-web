@@ -14,6 +14,12 @@
           <br />轻松订阅你喜欢的博客和资讯
         </h3>
 
+        <h4 class="sub-title">用 AI 阅读</h4>
+        <p class="center">
+          让你的 AI 帮你读订阅，每天精选内容，<br />
+          自动翻译外文，还能帮你找源，整理订阅。
+        </p>
+
         <h4 class="sub-title">主要特点</h4>
         <div class="center-wrapper">
           <ul>
