@@ -29,6 +29,7 @@ import initREM from '@/plugin/rem'
 // PWA Service Worker
 import { initPWA } from '@/plugin/pwa'
 import localConfig from '@/plugin/localConfig'
+import { finishGithubLogin } from '@/plugin/githubLogin'
 
 // OAuth 回调把 DRF token 放在 URL fragment 里带回来，这里取出并清掉地址栏
 function initLoginToken() {
@@ -39,6 +40,7 @@ function initLoginToken() {
   }
   localConfig.LOGIN_TOKEN.set(decodeURIComponent(matched[1]))
   window.history.replaceState(null, '', window.location.pathname + window.location.search)
+  finishGithubLogin()
 }
 
 initPWA()
