@@ -3,6 +3,7 @@ import Loading from '@/plugin/loading'
 import { API } from '@/plugin/api'
 import { isLaunchFromPWA } from '@/plugin/pwa'
 import { reportEvent } from '@/plugin/metric'
+import { startGithubLogin } from '@/plugin/githubLogin'
 import localFeeds from '@/plugin/localFeeds'
 import localConfig from '@/plugin/localConfig'
 import { resetDiscoverAutoEntry } from '@/plugin/discover'
@@ -239,6 +240,7 @@ export const userStore = hamiVuex.store({
     }
   },
   loginGithub({ next, scope } = {}) {
+    startGithubLogin()
     API.user.loginGithub({ next, scope })
   },
   connectGithub({ next, scope } = {}) {
