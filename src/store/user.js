@@ -132,6 +132,9 @@ export const userStore = hamiVuex.store({
       }
       this.LOGIN(user)
       localConfig.HAS_LOGIN_HISTORY.set(true)
+      if (!_.isNil(account)) {
+        reportEvent('LOGIN', window.location.pathname)
+      }
       this.syncVipCustomer()
       if (isLaunchFromPWA()) {
         reportEvent('LOGIN_PWA')
